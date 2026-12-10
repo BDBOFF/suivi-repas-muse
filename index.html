@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Repas">
-<meta name="app-version" content="20261210-6">
+<meta name="app-version" content="20261210-7">
 <title>Suivi Repas — Tomas</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
@@ -222,6 +222,16 @@ section[hidden]{display:none}
     <p class="small">Une gorgée, c'est environ 30 ml, soit une bonne gorgée dans ta gourde. Modifie-la si tes gorgées sont plus petites ou plus grandes.</p>
     <div class="btns"><button class="btn" type="button" id="save-settings">💾 Enregistrer mes cibles et mon profil</button></div>
     <p class="small" id="settings-saved"></p>
+    <h2>🧮 Recalculer mes cibles</h2>
+    <p class="small">Basé sur ton poids, ta taille et ton âge ci-dessus, avec des formules publiées. Ça remplit juste les champs ci-dessus : rien n'est enregistré tant que tu ne touches pas « Enregistrer mes cibles et mon profil ».</p>
+    <div class="btns"><button class="btn ghost" type="button" id="recalc-btn">🧮 Recalculer mes cibles selon mon poids</button></div>
+    <div id="recalc-result" style="margin-top:12px"></div>
+    <details style="margin-top:12px"><summary class="small" style="cursor:pointer;font-weight:700">Comment c'est calculé ?</summary>
+    <p class="small">Métabolisme de base (BMR) — équation de <strong>Mifflin-St Jeor (1990)</strong>, l'équation la plus précise pour la population générale selon une revue de 2005 : homme, BMR = 10 × poids (kg) + 6,25 × taille (cm) − 5 × âge + 5. <a href="https://www.healthline.com/health/how-to-calculate-your-basal-metabolic-rate" target="_blank" rel="noopener">Healthline — BMR</a></p>
+    <p class="small">Maintien (TDEE) = BMR × <strong>1,55</strong> (modérément actif : muscu 3 à 5 fois par semaine, c'est ton cas avec 4 séances). Cible recomposition = maintien − <strong>200 kcal</strong> (léger déficit, pour sécher tout en gardant du muscle).</p>
+    <p class="small">Protéines = <strong>2,1 g/kg</strong> de poids : haut de la fourchette 1,6–2,2 g/kg recommandée pour la muscu (méta-analyse Morton et coll., 2018 : les gains plafonnent vers 1,6 g/kg, jusqu'à 2,2 g/kg en marge de sécurité, et plus en déficit). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10848936/table/tab2/" target="_blank" rel="noopener">Recommandations protéines (PMC)</a></p>
+    <p class="small">Lipides = <strong>0,9 g/kg</strong> (fourchette 0,5–1,5 g/kg). Glucides = le reste des calories, divisé par 4 kcal/g. Les résultats sont arrondis au multiple de 5 le plus proche. Ce sont des estimations de population, avec environ ±10 % d'erreur sur le BMR : point de départ à ajuster après 2 semaines de suivi, pas un avis médical.</p>
+    </details>
   </div>
   <div class="card">
     <h2>📤 Exporter</h2>
@@ -317,6 +327,21 @@ function renderHistory(){
   var byDate={}; all.forEach(function(m){ (byDate[m.date]=byDate[m.date]||[]).push(m); });
   list.innerHTML=Object.keys(byDate).sort().reverse().map(function(day){ var t=computeTotals(byDate[day]); var wml=day===state.today?getWater().ml:(state.store.waterHistory[day]||0); return '<div class="meal"><header><h3>🗓️ '+fmtDateFr(day)+'</h3><span class="time">'+fmt(t.calories)+' kcal</span></header>'+byDate[day].map(function(m){ var x=mealTotals(m); return '<p style="margin:6px 0">· '+esc(m.time)+' — '+typeEmoji(m.type)+' '+esc(m.title)+' : <strong>'+fmt(x.calories)+' kcal</strong></p>'; }).join('')+(wml?'<p class="small">💧 Eau : '+fmt(wml)+' ml</p>':'')+'</div>'; }).join('');
 }
+function round5(x){ return Math.round(x/5)*5; }
+function recalcTargets(){
+  var w=num(document.getElementById('s-weight').value), h=num(document.getElementById('s-height').value), a=num(document.getElementById('s-age').value);
+  if(!w || !h || !a){ document.getElementById('recalc-result').innerHTML='<p class="small">Renseigne d\'abord ton poids, ta taille et ton âge ci-dessus.</p>'; return null; }
+  var bmr=10*w + 6.25*h - 5*a + 5;
+  var tdee=Math.round(bmr*1.55);
+  var target=round5(tdee-200);
+  var prot=round5(2.1*w);
+  var fat=round5(0.9*w);
+  var carbs=round5((target - prot*4 - fat*9)/4);
+  var r={calories:target, protein:prot, carbs:carbs, fat:fat, bmr:Math.round(bmr), tdee:tdee};
+  document.getElementById('s-cal').value=r.calories; document.getElementById('s-prot').value=r.protein; document.getElementById('s-carbs').value=r.carbs; document.getElementById('s-fat').value=r.fat;
+  document.getElementById('recalc-result').innerHTML='<div class="card" style="margin:0"><p style="margin:0 0 8px"><strong>Proposition pour '+fmt1(w)+' kg, '+fmt(h)+' cm, '+fmt(a)+' ans</strong></p><p class="small" style="margin:4px 0">Métabolisme de base (Mifflin-St Jeor) : <strong>'+fmt(r.bmr)+' kcal</strong><br>Maintien (× 1,55, modérément actif) : <strong>'+fmt(r.tdee)+' kcal</strong><br>Cible recomposition (maintien − 200) : <strong>'+fmt(r.calories)+' kcal</strong></p><p style="margin:8px 0 0"><strong>'+fmt(r.calories)+' kcal &middot; '+fmt(r.protein)+' g P &middot; '+fmt(r.carbs)+' g G &middot; '+fmt(r.fat)+' g L</strong></p><p class="small" style="margin:8px 0 0">Les champs ci-dessus sont remplis avec ces valeurs. Touche « Enregistrer mes cibles et mon profil » pour les appliquer, ou modifie-les à la main avant.</p></div>';
+  return r;
+}
 function renderSettings(){
   var set=getSettings();
   var map={'s-cal':set.targets.calories,'s-prot':set.targets.protein,'s-carbs':set.targets.carbs,'s-fat':set.targets.fat,'s-weight':set.profile.weightKg,'s-height':set.profile.heightCm,'s-age':set.profile.age};
@@ -360,6 +385,7 @@ function switchTab(name){
 }
 function bind(){
   var rb=document.getElementById('refresh-btn'); if(rb) rb.addEventListener('click', function(){ refreshData(); });
+  var rc=document.getElementById('recalc-btn'); if(rc) rc.addEventListener('click', recalcTargets);
   document.addEventListener('click', function(e){ var wb=e.target.closest('[data-water]'); if(!wb) return; var ws=getWaterSettings(); var k=wb.dataset.water; if(k==='glass') addWater(250); else if(k==='-1') addWater(-ws.sip); else addWater(num(k)*ws.sip); });
   document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.dataset.tab); }); });
   document.querySelectorAll('[data-quick]').forEach(function(b){ b.addEventListener('click', function(){ quickAdd(b.dataset.quick); }); });
