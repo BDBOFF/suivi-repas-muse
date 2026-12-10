@@ -46,4 +46,4 @@ Puis ouvre `http://localhost:8000/` dans le navigateur. Ne pas ouvrir `index.htm
 - `index.html` — l'appli complète (HTML + CSS + JS, sans framework, sans serveur)
 - `data.json` — données du jour lues au chargement
 - `manifest.webmanifest` — nom court « Repas », plein écran
-- `icon-180.png`, `icon-192.png`, `icon-512.png` — icônes (fond noir #050506, accent #E40347, lettre « R » blanche)
+- `icon-180-v2.png`, `icon-192-v2.png`, `icon-512-v2.png` (v2 : nouveau bol, noms changés pour forcer Safari à ne pas réutiliser l'ancienne icône en cache) — icônes (fond noir #050506, accent #E40347, lettre « R » blanche)

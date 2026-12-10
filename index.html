@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="Repas">
 <title>Suivi Repas — Tomas</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180-v2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
@@ -32,6 +32,7 @@ p{line-height:1.6}
 .wrap{max-width:1080px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .badge{display:inline-block;background:var(--accent);color:#fff;font-weight:800;font-size:12px;padding:6px 10px;border-radius:999px}
+.badge-icon{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:16px 0}
 .hero{text-align:center;padding:22px 16px 18px}
 .hero .big{font-size:64px;line-height:.95}
@@ -109,12 +110,12 @@ section[hidden]{display:none}
 <body>
 <div class="wrap">
 <header class="app-header">
-  <img class="app-logo" src="icon-192.png" alt="Icône Suivi Repas" width="44" height="44">
+  <img class="app-logo" src="icon-192-v2.png" alt="Icône Suivi Repas" width="44" height="44">
   <div>
     <h1>Suivi Repas</h1>
     <p class="small" id="subtitle">Sécher tout en prenant du muscle · sans peser les portions</p>
   </div>
-  <span class="badge">🍽️ Repas</span>
+  <span class="badge badge-icon" aria-label="Repas">🍽️</span>
 </header>
 <div id="error" role="alert"></div>
 
