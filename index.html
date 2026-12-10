@@ -14,23 +14,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#050506;--surface:#121214;--surface2:#1b1b1e;--text:#fff;--muted:#a7a7ad;--border:#26262a;--accent:#E40347;--accent2:#ff4d7a;--green:#2fbf71;--amber:#f5a623;--radius:18px}
-@media (prefers-color-scheme: light){:root{--bg:#f4f4f6;--surface:#fff;--surface2:#f0f0f3;--text:#0a0a0c;--muted:#5b5b63;--border:#e3e3e8}}
+:root{--bg:#050506;--surface:#121214;--surface2:#1b1b1e;--text:#fff;--muted:#c9c9cf;--label:#e6e6ea;--border:#26262a;--accent:#E40347;--accent2:#ff4d7a;--green:#2fbf71;--amber:#f5a623;--radius:18px}
+@media (prefers-color-scheme: light){:root{--bg:#f4f4f6;--surface:#fff;--surface2:#ececf0;--text:#111114;--muted:#4a4a52;--label:#33333a;--border:#d9d9e0}}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:calc(env(safe-area-inset-top,0px) + 14px) 14px calc(env(safe-area-inset-bottom,0px) + 92px)}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding:calc(env(safe-area-inset-top,0px) + 34px) 14px calc(env(safe-area-inset-bottom,0px) + 92px);line-height:1.6}
 a{color:var(--accent2)}
-h1{font-size:22px;margin:4px 0 2px}
-h2{font-size:18px;margin:22px 0 10px}
-h3{font-size:15px;margin:0}
-p{line-height:1.5}
-.small{color:var(--muted);font-size:13px}
+h1{font-size:23px;margin:0}
+h2{font-size:19px;margin:22px 0 12px}
+h3{font-size:17px;margin:0}
+p{line-height:1.6}
+.small{color:var(--muted);font-size:14px;line-height:1.5}
+.app-header{display:flex;align-items:center;gap:12px;padding-top:8px}
+.app-logo{width:44px;height:44px;border-radius:12px;flex:0 0 auto;border:1px solid var(--border);background:#050506;object-fit:cover}
+.app-header .badge{margin-left:auto}
 .num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;letter-spacing:.02em}
 .wrap{max-width:1080px;margin:0 auto}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .badge{display:inline-block;background:var(--accent);color:#fff;font-weight:800;font-size:12px;padding:6px 10px;border-radius:999px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin:12px 0}
-.hero{text-align:center;padding:20px 16px 16px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:16px 0}
+.hero{text-align:center;padding:22px 16px 18px}
 .hero .big{font-size:64px;line-height:.95}
 .hero .big small{font-size:26px;color:var(--muted)}
 .ring{width:150px;height:150px;margin:6px auto;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--p,0)*1%),var(--surface2) 0);display:flex;align-items:center;justify-content:center;position:relative}
@@ -38,24 +41,43 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:12p
 .ring>div{position:relative;text-align:center}
 .ring .pct{font-size:34px}
 .rest{font-size:20px;font-weight:800;color:var(--accent2)}
+.rest-pill{display:inline-block;background:color-mix(in srgb,var(--accent) 14%,var(--surface));border:1.5px solid var(--accent);border-radius:999px;padding:8px 16px;font-size:19px;font-weight:800;color:var(--text);white-space:nowrap}
+.macro-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px;margin:12px 0}
+.macro-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:16px;line-height:1.4}
+.macro-name{color:var(--label);font-weight:700;white-space:nowrap}
+.macro-val{font-weight:800;color:var(--text);white-space:nowrap;font-size:17px}
+.macro-val .of{font-weight:600;color:var(--muted);font-size:15px}
+.macro-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;font-size:14px;color:var(--muted);font-weight:600}
+.pill{background:var(--accent);color:#fff;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;white-space:nowrap}
 .macro{margin:12px 0}
 .macro .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
-.bar{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.bar{height:13px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.macro-card .bar{background:color-mix(in srgb,var(--surface) 60%,var(--border))}
 .bar>i{display:block;height:100%;background:var(--accent);border-radius:999px}
 .bar.over>i{background:var(--amber)}
-.meal{border-top:1px solid var(--border);padding:12px 0}
+.item{padding:12px 0;border-top:1px solid var(--border)}
+.item:first-child{border-top:0}
+.item-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.item-name{font-size:15px;font-weight:600;line-height:1.45}
+.item-cal{font-size:16px;font-weight:800;color:var(--text);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;line-height:1.3}
+.meal-total{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:15px;line-height:1.4}
+.meal-total strong{white-space:nowrap}
+.meal .note{color:var(--muted);font-size:14px;margin:6px 0 0;line-height:1.5}
+.meal{border-top:1px solid var(--border);padding:14px 0}
 .meal:first-child{border-top:0}
 .meal header{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.meal .time{color:var(--muted);font-size:13px;white-space:nowrap}
+.meal .time{color:var(--muted);font-size:14px;font-weight:700;white-space:nowrap}
 .meal ul{margin:8px 0 0;padding-left:18px;color:var(--text);font-size:14px}
 .meal li{margin:3px 0}
 .meal img{max-width:100%;border-radius:12px;margin-top:10px;display:block}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:700}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:700}
 .btn{background:var(--accent);color:#fff}
 .btn.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
 .btn.danger{background:#3a0d18;color:#ffb3c2;border:1px solid #7a1a2e}
-.btn.small{padding:7px 10px;font-size:13px}
+.btn.small{padding:12px 18px;font-size:15px}
 label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
 input,select,textarea{width:100%;font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--border);background:var(--surface2);color:var(--text)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
@@ -86,12 +108,13 @@ section[hidden]{display:none}
 </head>
 <body>
 <div class="wrap">
-<header>
+<header class="app-header">
+  <img class="app-logo" src="icon-192.png" alt="Icône Suivi Repas" width="44" height="44">
   <div>
     <h1>Suivi Repas</h1>
     <p class="small" id="subtitle">Sécher tout en prenant du muscle · sans peser les portions</p>
   </div>
-  <span class="badge">Repas</span>
+  <span class="badge">🍽️ Repas</span>
 </header>
 <div id="error" role="alert"></div>
 
@@ -101,26 +124,26 @@ section[hidden]{display:none}
       <div class="card hero">
         <div class="small" id="today-label">Aujourd'hui</div>
         <div class="ring" id="ring" style="--p:0"><div><div class="pct num" id="pct">0 %</div><div class="small">de ta cible</div></div></div>
-        <div class="big num"><span id="cal-eaten">0</span> <small>/ <span id="cal-target">2 200</span> kcal</small></div>
-        <p>Reste : <span class="rest num" id="cal-rest">2 200 kcal</span></p>
+        <div class="big num">🔥 <span id="cal-eaten">0</span> <small>/ <span id="cal-target">2 200</span> kcal</small></div>
+        <p><span class="rest-pill">Reste : <span class="num" id="cal-rest">2 200 kcal</span></span></p>
         <p class="small" id="goal-line">Objectif : recomposition — sécher tout en prenant du muscle.</p>
       </div>
-      <div class="card" id="macros-card"><h2>Macros du jour</h2><div id="macros"></div></div>
+      <div class="card" id="macros-card"><h2>🔥 Macros du jour</h2><div id="macros"></div></div>
     </div>
     <div>
-      <div class="card"><h2>Repas du jour</h2><div id="meals-today"></div></div>
+      <div class="card"><h2>🍽️ Repas du jour</h2><div id="meals-today"></div></div>
     </div>
   </div>
 </section>
 
 <section id="tab-historique" aria-label="Historique" hidden>
-  <div class="card"><h2>7 derniers jours</h2><p class="small">Les jours sans repas restent à 0 — rien n'est inventé.</p><div id="history-bars"></div></div>
-  <div class="card"><h2>Tous les repas</h2><div id="history-list"></div></div>
+  <div class="card"><h2>📊 7 derniers jours</h2><p class="small">Les jours sans repas restent à 0 — rien n'est inventé.</p><div id="history-bars"></div></div>
+  <div class="card"><h2>🗓️ Tous les repas</h2><div id="history-list"></div></div>
 </section>
 
 <section id="tab-ajouter" aria-label="Ajouter" hidden>
   <div class="card">
-    <h2>Ajouter un repas</h2>
+    <h2>➕ Ajouter un repas</h2>
     <p class="small">Ajout rapide, puis le formulaire si tu veux préciser.</p>
     <div class="quick">
       <button type="button" data-quick="whey">🥤 Whey 30 g<br><span class="small">109 kcal · 21 g P</span></button>
@@ -149,7 +172,7 @@ section[hidden]{display:none}
       <input id="f-photo" type="file" accept="image/*">
       <div id="photo-preview"></div>
       <div class="btns">
-        <button class="btn" type="submit" id="save-btn">Ajouter ce repas</button>
+        <button class="btn" type="submit" id="save-btn">➕ Ajouter ce repas</button>
         <button class="btn ghost" type="button" id="reset-form">Effacer le formulaire</button>
       </div>
       <p class="small">Les estimations restent approximatives : photo et repères main, sans pesée.</p>
@@ -159,33 +182,33 @@ section[hidden]{display:none}
 
 <section id="tab-reglages" aria-label="Réglages" hidden>
   <div class="card">
-    <h2>Cibles du jour</h2>
+    <h2>🎯 Cibles du jour</h2>
     <div class="grid2">
       <div><label for="s-cal">Calories (kcal)</label><input id="s-cal" type="number" min="0" step="10"></div>
       <div><label for="s-prot">Protéines (g)</label><input id="s-prot" type="number" min="0" step="1"></div>
       <div><label for="s-carbs">Glucides (g)</label><input id="s-carbs" type="number" min="0" step="1"></div>
       <div><label for="s-fat">Lipides (g)</label><input id="s-fat" type="number" min="0" step="1"></div>
     </div>
-    <h2>Profil</h2>
+    <h2>👤 Profil</h2>
     <div class="grid3">
       <div><label for="s-weight">Poids (kg)</label><input id="s-weight" type="number" min="0" step="0.1"></div>
       <div><label for="s-height">Taille (cm)</label><input id="s-height" type="number" min="0" step="1"></div>
       <div><label for="s-age">Âge</label><input id="s-age" type="number" min="0" step="1"></div>
     </div>
-    <div class="btns"><button class="btn" type="button" id="save-settings">Enregistrer mes cibles et mon profil</button></div>
+    <div class="btns"><button class="btn" type="button" id="save-settings">💾 Enregistrer mes cibles et mon profil</button></div>
     <p class="small" id="settings-saved"></p>
   </div>
   <div class="card">
-    <h2>Exporter</h2>
+    <h2>📤 Exporter</h2>
     <div class="btns">
-      <button class="btn ghost" type="button" id="copy-recap">Copier le récap du jour</button>
-      <button class="btn ghost" type="button" id="export-csv">Exporter en CSV</button>
+      <button class="btn ghost" type="button" id="copy-recap">📋 Copier le récap du jour</button>
+      <button class="btn ghost" type="button" id="export-csv">📊 Exporter en CSV</button>
     </div>
     <p class="small" id="export-msg"></p>
     <pre id="recap-preview" style="white-space:pre-wrap;font:inherit;font-size:13px;background:var(--surface2);padding:12px;border-radius:12px"></pre>
   </div>
   <div class="card">
-    <h2>Installer sur iPhone</h2>
+    <h2>📱 Installer sur iPhone</h2>
     <ol>
       <li>Ouvre cette page dans <strong>Safari</strong>.</li>
       <li>Touche <strong>Partager</strong> (le carré avec une flèche vers le haut).</li>
@@ -195,9 +218,9 @@ section[hidden]{display:none}
     <p class="small">L'icône « Repas » apparaît sur ton écran d'accueil et ouvre l'appli en plein écran.</p>
   </div>
   <div class="card">
-    <h2>Données de cet appareil</h2>
+    <h2>💾 Données de cet appareil</h2>
     <p class="small">Tes ajouts locaux et tes réglages sont stockés seulement dans ce navigateur (localStorage). Les repas de data.json ne sont pas effacés par ce bouton.</p>
-    <div class="btns"><button class="btn danger" type="button" id="erase">Effacer mes données locales</button></div>
+    <div class="btns"><button class="btn danger" type="button" id="erase">🗑️ Effacer mes données locales</button></div>
     <p class="small" id="erase-msg"></p>
   </div>
 </section>
@@ -206,7 +229,7 @@ section[hidden]{display:none}
 <nav class="tabs" aria-label="Navigation">
   <button type="button" data-tab="aujourd-hui" aria-selected="true"><span>📅</span>Aujourd'hui</button>
   <button type="button" data-tab="historique" aria-selected="false"><span>📊</span>Historique</button>
-  <button type="button" data-tab="ajouter" aria-selected="false"><span>＋</span>Ajouter</button>
+  <button type="button" data-tab="ajouter" aria-selected="false"><span>➕</span>Ajouter</button>
   <button type="button" data-tab="reglages" aria-selected="false"><span>⚙️</span>Réglages</button>
 </nav>
 <div id="toast" role="status"><span id="toast-text">Repas ajouté.</span><button type="button" id="toast-undo">Annuler</button></div>
@@ -223,6 +246,9 @@ function fmt1(n){ return new Intl.NumberFormat('fr-FR',{maximumFractionDigits:1}
 function fmtDateFr(iso){ try{ return new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T12:00:00')); }catch(e){ return iso; } }
 function fmtDateShort(iso){ try{ return new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'2-digit'}).format(new Date(iso+'T12:00:00')); }catch(e){ return iso; } }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+var TYPE_EMOJI={'petit-dejeuner':'☕','collation':'🥤','dejeuner':'🍽️','diner':'🌙','snack':'🍎','autre':'🍽️'};
+function typeEmoji(t){ return TYPE_EMOJI[t]||'🍽️'; }
+function macroChips(t){ var c=[]; if(num(t.protein)>0) c.push(fmt1(t.protein)+' g P'); if(num(t.carbs)>0) c.push(fmt1(t.carbs)+' g G'); if(num(t.fat)>0) c.push(fmt1(t.fat)+' g L'); if(!c.length) c.push('0 g de macros'); return c.map(function(x){ return '<span class="chip">'+x+'</span>'; }).join(''); }
 function addMealToList(list, meal){ return list.concat([meal]); }
 function removeMealFromList(list, id){ return list.filter(function(m){ return m.id!==id; }); }
 
@@ -244,11 +270,11 @@ function renderToday(){
   var pct=set.targets.calories?Math.min(100,Math.round(tot.calories/set.targets.calories*100)):0;
   document.getElementById('pct').textContent=pct+' %';
   document.getElementById('ring').style.setProperty('--p', pct);
-  var macros=[['Protéines',tot.protein,set.targets.protein,rem.protein,'g'],['Glucides',tot.carbs,set.targets.carbs,rem.carbs,'g'],['Lipides',tot.fat,set.targets.fat,rem.fat,'g']];
-  document.getElementById('macros').innerHTML=macros.map(function(x){ var p=x[2]?Math.min(100,Math.round(x[1]/x[2]*100)):0; var over=x[1]>x[2]; return '<div class="macro"><div class="row"><span><strong>'+x[0]+'</strong> · '+fmt1(x[1])+' '+x[4]+' / '+fmt(x[2])+' '+x[4]+'</span><span>Reste '+fmt1(x[3])+' '+x[4]+'</span></div><div class="bar'+(over?' over':'')+'"><i style="width:'+p+'%"></i></div></div>'; }).join('');
+  var macros=[['🥩 Protéines',tot.protein,set.targets.protein,rem.protein,'g','#E40347'],['🍞 Glucides',tot.carbs,set.targets.carbs,rem.carbs,'g','#f5a623'],['🫒 Lipides',tot.fat,set.targets.fat,rem.fat,'g','#2fbf71']];
+  document.getElementById('macros').innerHTML=macros.map(function(x){ var p=x[2]?Math.min(100,Math.round(x[1]/x[2]*100)):0; var over=x[1]>x[2]; return '<div class="macro-card"><div class="macro-top"><span class="macro-name">'+x[0]+'</span><span class="macro-val num">'+fmt1(x[1])+' '+x[4]+' <span class="of">/ '+fmt(x[2])+' '+x[4]+'</span></span></div><div class="bar'+(over?' over':'')+'" style="margin-top:10px"><i style="width:'+p+'%;background:'+x[5]+'"></i></div><div class="macro-bottom"><span>'+p+' % de ta cible</span><span class="pill">Reste '+fmt1(x[3])+' '+x[4]+'</span></div></div>'; }).join('');
   var box=document.getElementById('meals-today');
   if(!meals.length){ box.innerHTML='<p class="empty">Aucun repas noté pour aujourd\'hui pour l\'instant.</p>'; return; }
-  box.innerHTML=meals.map(function(m){ var t=mealTotals(m); return '<article class="meal"><header><h3>'+esc(m.title)+'</h3><span class="time">'+esc(m.time)+'</span></header><p class="small">'+esc(m.type||'')+(m.note?' · '+esc(m.note):'')+'</p><ul>'+(m.items||[]).map(function(it){ return '<li>'+esc(it.name)+' — <strong>'+fmt(it.calories)+' kcal</strong> <span class="small">· '+fmt1(it.protein)+' g P · '+fmt1(it.carbs)+' g G · '+fmt1(it.fat)+' g L</span></li>'; }).join('')+'</ul>'+(m.photo?'<img src="'+m.photo+'" alt="Photo du repas">':'')+'<p><strong>Total : '+fmt(t.calories)+' kcal</strong> <span class="small">· '+fmt1(t.protein)+' g P · '+fmt1(t.carbs)+' g G · '+fmt1(t.fat)+' g L</span></p><div class="btns"><button class="btn ghost small" type="button" data-edit="'+esc(m.id)+'">Modifier</button><button class="btn ghost small" type="button" data-del="'+esc(m.id)+'">Supprimer</button></div></article>'; }).join('');
+  box.innerHTML=meals.map(function(m){ var t=mealTotals(m); return '<article class="meal"><header><h3>'+typeEmoji(m.type)+' '+esc(m.title)+'</h3><span class="time">'+esc(m.time)+'</span></header>'+(m.note?'<p class="note">💬 '+esc(m.note)+'</p>':'')+(m.items||[]).map(function(it){ var itT={protein:it.protein,carbs:it.carbs,fat:it.fat}; return '<div class="item"><div class="item-top"><span class="item-name">'+esc(it.name)+'</span><span class="item-cal num">'+fmt(it.calories)+' kcal</span></div><div class="chips">'+macroChips(itT)+'</div></div>'; }).join('')+(m.photo?'<img src="'+m.photo+'" alt="Photo du repas">':'')+'<div class="meal-total"><strong>Total : '+fmt(t.calories)+' kcal</strong><span class="chips" style="margin-top:0">'+macroChips(t)+'</span></div><div class="btns"><button class="btn ghost small" type="button" data-edit="'+esc(m.id)+'">✏️ Modifier</button><button class="btn ghost small" type="button" data-del="'+esc(m.id)+'">🗑️ Supprimer</button></div></article>'; }).join('');
 }
 function renderHistory(){
   var all=getAllMeals(), set=getSettings();
@@ -260,7 +286,7 @@ function renderHistory(){
   var list=document.getElementById('history-list');
   if(!all.length){ list.innerHTML='<p class="empty">Aucun repas enregistré.</p>'; return; }
   var byDate={}; all.forEach(function(m){ (byDate[m.date]=byDate[m.date]||[]).push(m); });
-  list.innerHTML=Object.keys(byDate).sort().reverse().map(function(day){ var t=computeTotals(byDate[day]); return '<div class="meal"><header><h3>'+fmtDateFr(day)+'</h3><span class="time">'+fmt(t.calories)+' kcal</span></header>'+byDate[day].map(function(m){ var x=mealTotals(m); return '<p style="margin:6px 0">· '+esc(m.time)+' — '+esc(m.title)+' : <strong>'+fmt(x.calories)+' kcal</strong></p>'; }).join('')+'</div>'; }).join('');
+  list.innerHTML=Object.keys(byDate).sort().reverse().map(function(day){ var t=computeTotals(byDate[day]); return '<div class="meal"><header><h3>🗓️ '+fmtDateFr(day)+'</h3><span class="time">'+fmt(t.calories)+' kcal</span></header>'+byDate[day].map(function(m){ var x=mealTotals(m); return '<p style="margin:6px 0">· '+esc(m.time)+' — '+typeEmoji(m.type)+' '+esc(m.title)+' : <strong>'+fmt(x.calories)+' kcal</strong></p>'; }).join('')+'</div>'; }).join('');
 }
 function renderSettings(){
   var set=getSettings();
@@ -287,7 +313,7 @@ function saveMealFromForm(){
   var isBase=state.base && state.base.meals.some(function(m){return m.id===meal.id;});
   if(state.editingId){ if(isBase){ state.store.edited[meal.id]=meal; } else { state.store.localMeals=state.store.localMeals.map(function(m){ return m.id===meal.id?meal:m; }); } }
   else { state.store.localMeals=addMealToList(state.store.localMeals, meal); }
-  saveStore(); var addedId=meal.id; state.editingId=null; state.photoDataUrl=null; document.getElementById('meal-form').reset(); document.getElementById('f-date').value=state.today; document.getElementById('photo-preview').innerHTML=''; document.getElementById('save-btn').textContent='Ajouter ce repas';
+  saveStore(); var addedId=meal.id; state.editingId=null; state.photoDataUrl=null; document.getElementById('meal-form').reset(); document.getElementById('f-date').value=state.today; document.getElementById('photo-preview').innerHTML=''; document.getElementById('save-btn').textContent='➕ Ajouter ce repas';
   render(); showToast('Repas ajouté : '+title+'.', addedId); switchTab('aujourd-hui'); return meal;
 }
 function quickAdd(kind){
@@ -305,13 +331,13 @@ function bind(){
   document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.dataset.tab); }); });
   document.querySelectorAll('[data-quick]').forEach(function(b){ b.addEventListener('click', function(){ quickAdd(b.dataset.quick); }); });
   document.getElementById('meal-form').addEventListener('submit', function(e){ e.preventDefault(); saveMealFromForm(); });
-  document.getElementById('reset-form').addEventListener('click', function(){ document.getElementById('meal-form').reset(); state.editingId=null; state.photoDataUrl=null; document.getElementById('f-date').value=state.today; document.getElementById('photo-preview').innerHTML=''; document.getElementById('save-btn').textContent='Ajouter ce repas'; });
+  document.getElementById('reset-form').addEventListener('click', function(){ document.getElementById('meal-form').reset(); state.editingId=null; state.photoDataUrl=null; document.getElementById('f-date').value=state.today; document.getElementById('photo-preview').innerHTML=''; document.getElementById('save-btn').textContent='➕ Ajouter ce repas'; });
   document.getElementById('toast-undo').addEventListener('click', undoLastAdd);
   document.getElementById('f-photo').addEventListener('change', function(e){
     var f=e.target.files && e.target.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(){ var img=new Image(); img.onload=function(){ var c=document.createElement('canvas'); var scale=Math.min(1, 800/Math.max(img.width,img.height)); c.width=Math.round(img.width*scale); c.height=Math.round(img.height*scale); c.getContext('2d').drawImage(img,0,0,c.width,c.height); state.photoDataUrl=c.toDataURL('image/jpeg',0.8); document.getElementById('photo-preview').innerHTML='<img src="'+state.photoDataUrl+'" alt="Photo du repas" style="max-width:100%;border-radius:12px;margin-top:10px">'; }; img.src=r.result; }; r.readAsDataURL(f);
   });
   document.addEventListener('click', function(e){
-    var del=e.target.closest('[data-del]'); if(del){ var id=del.dataset.del; if(del.dataset.armed){ var isLocal=state.store.localMeals.some(function(m){return m.id===id;}); if(isLocal){ state.store.localMeals=removeMealFromList(state.store.localMeals,id); } else { if(state.store.deletedIds.indexOf(id)<0) state.store.deletedIds.push(id); } delete state.store.edited[id]; saveStore(); render(); } else { del.dataset.armed='1'; del.textContent='Confirmer la suppression ?'; setTimeout(function(){ if(del.isConnected){ delete del.dataset.armed; del.textContent='Supprimer'; } },3000); } return; }
+    var del=e.target.closest('[data-del]'); if(del){ var id=del.dataset.del; if(del.dataset.armed){ var isLocal=state.store.localMeals.some(function(m){return m.id===id;}); if(isLocal){ state.store.localMeals=removeMealFromList(state.store.localMeals,id); } else { if(state.store.deletedIds.indexOf(id)<0) state.store.deletedIds.push(id); } delete state.store.edited[id]; saveStore(); render(); } else { del.dataset.armed='1'; del.textContent='Confirmer la suppression ?'; setTimeout(function(){ if(del.isConnected){ delete del.dataset.armed; del.textContent='🗑️ Supprimer'; } },3000); } return; }
     var ed=e.target.closest('[data-edit]'); if(ed){ var m=getAllMeals().find(function(x){return x.id===ed.dataset.edit;}); if(!m) return; state.editingId=m.id; var t=mealTotals(m); document.getElementById('f-id').value=m.id; document.getElementById('f-title').value=m.title; document.getElementById('f-type').value=m.type||'autre'; document.getElementById('f-time').value=m.time; document.getElementById('f-date').value=m.date; document.getElementById('f-cal').value=t.calories; document.getElementById('f-prot').value=t.protein; document.getElementById('f-carbs').value=t.carbs; document.getElementById('f-fat').value=t.fat; document.getElementById('f-note').value=m.note||''; state.photoDataUrl=m.photo||null; document.getElementById('photo-preview').innerHTML=m.photo?'<img src="'+m.photo+'" alt="Photo du repas" style="max-width:100%;border-radius:12px;margin-top:10px">':''; document.getElementById('save-btn').textContent='Enregistrer les modifications'; switchTab('ajouter'); }
   });
   document.getElementById('save-settings').addEventListener('click', function(){
@@ -329,7 +355,7 @@ function bind(){
   });
   var eraseBtn=document.getElementById('erase');
   eraseBtn.addEventListener('click', function(){
-    if(!eraseBtn.dataset.armed){ eraseBtn.dataset.armed='1'; eraseBtn.textContent='Confirmer ? Touche encore pour tout effacer'; document.getElementById('erase-msg').textContent='Cette action efface tes ajouts locaux et tes réglages sur cet appareil.'; setTimeout(function(){ delete eraseBtn.dataset.armed; eraseBtn.textContent='Effacer mes données locales'; },4000); return; }
+    if(!eraseBtn.dataset.armed){ eraseBtn.dataset.armed='1'; eraseBtn.textContent='Confirmer ? Touche encore pour tout effacer'; document.getElementById('erase-msg').textContent='Cette action efface tes ajouts locaux et tes réglages sur cet appareil.'; setTimeout(function(){ delete eraseBtn.dataset.armed; eraseBtn.textContent='🗑️ Effacer mes données locales'; },4000); return; }
     try{ localStorage.removeItem(LS_KEY); }catch(e){} location.reload();
   });
 }
