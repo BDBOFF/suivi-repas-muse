@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Repas">
+<meta name="app-version" content="20261210-6">
 <title>Suivi Repas — Tomas</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
@@ -37,6 +38,14 @@ button.badge-icon{cursor:pointer;border:none}
 button.badge-icon:active{transform:scale(.92)}
 .badge-icon.spinning{animation:spin .8s linear infinite}
 @keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.water-wrap{display:flex;gap:16px;align-items:center}
+.water-bottle{width:84px;height:150px;border:3px solid var(--border);border-radius:16px 16px 22px 22px;position:relative;overflow:hidden;background:var(--surface2);flex:0 0 auto}
+.water-bottle:before{content:'';position:absolute;top:-3px;left:50%;transform:translateX(-50%);width:34px;height:10px;background:var(--border);border-radius:0 0 6px 6px}
+.water-fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(#5db9ff,#1e7fe0);transition:height .4s}
+.water-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;color:var(--text);text-shadow:0 1px 4px rgba(0,0,0,.35)}
+.water-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.water-btns .btn{flex:1 1 45%;padding:13px 10px;font-size:16px}
+.water-btns .ghost{flex:1 1 45%}
 #ptr{position:fixed;top:0;left:50%;transform:translate(-50%,-70px);z-index:50;background:#050506;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s;pointer-events:none;white-space:nowrap}
 #ptr.show{transform:translate(-50%,10px)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:16px 0}
@@ -138,6 +147,7 @@ section[hidden]{display:none}
         <p class="small" id="updated-at">Dernière actualisation : —</p>
       </div>
       <div class="card" id="macros-card"><h2>🔥 Macros du jour</h2><div id="macros"></div></div>
+      <div class="card" id="water-card"><h2>💧 Hydratation</h2><div id="water"></div></div>
     </div>
     <div>
       <div class="card"><h2>🍽️ Repas du jour</h2><div id="meals-today"></div></div>
@@ -204,6 +214,12 @@ section[hidden]{display:none}
       <div><label for="s-height">Taille (cm)</label><input id="s-height" type="number" min="0" step="1"></div>
       <div><label for="s-age">Âge</label><input id="s-age" type="number" min="0" step="1"></div>
     </div>
+    <h2>💧 Hydratation</h2>
+    <div class="grid2">
+      <div><label for="s-water-goal">Objectif eau (ml / jour)</label><input id="s-water-goal" type="number" min="0" step="100"></div>
+      <div><label for="s-sip">Une gorgée (ml)</label><input id="s-sip" type="number" min="5" step="5"></div>
+    </div>
+    <p class="small">Une gorgée, c'est environ 30 ml, soit une bonne gorgée dans ta gourde. Modifie-la si tes gorgées sont plus petites ou plus grandes.</p>
     <div class="btns"><button class="btn" type="button" id="save-settings">💾 Enregistrer mes cibles et mon profil</button></div>
     <p class="small" id="settings-saved"></p>
   </div>
@@ -262,14 +278,18 @@ function addMealToList(list, meal){ return list.concat([meal]); }
 function removeMealFromList(list, id){ return list.filter(function(m){ return m.id!==id; }); }
 
 var LS_KEY='suivi-repas:v1';
-var state={ base:null, store:{localMeals:[],deletedIds:[],edited:{},settings:null}, today:'2026-12-10', lastAddedId:null, toastTimer:null, photoDataUrl:null, editingId:null };
-function loadStore(){ try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var s=JSON.parse(raw); state.store.localMeals=s.localMeals||[]; state.store.deletedIds=s.deletedIds||[]; state.store.edited=s.edited||{}; state.store.settings=s.settings||null; } }catch(e){} }
+var state={ base:null, store:{localMeals:[],deletedIds:[],edited:{},settings:null,water:{date:'2026-12-10',ml:0},waterHistory:{}}, today:'2026-12-10', lastAddedId:null, toastTimer:null, photoDataUrl:null, editingId:null };
+function loadStore(){ try{ var raw=localStorage.getItem(LS_KEY); if(raw){ var s=JSON.parse(raw); state.store.localMeals=s.localMeals||[]; state.store.deletedIds=s.deletedIds||[]; state.store.edited=s.edited||{}; state.store.settings=s.settings||null; state.store.water=s.water||{date:state.today,ml:0}; state.store.waterHistory=s.waterHistory||{}; } }catch(e){} }
 function saveStore(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state.store)); }catch(e){} }
 function getSettings(){ var base=state.base||{targets:{calories:2200,protein:150,carbs:250,fat:65},profile:{}}; var s=state.store.settings||{}; return {targets:{calories:num(s.calories!=null?s.calories:base.targets.calories),protein:num(s.protein!=null?s.protein:base.targets.protein),carbs:num(s.carbs!=null?s.carbs:base.targets.carbs),fat:num(s.fat!=null?s.fat:base.targets.fat)},profile:{age:s.age!=null?s.age:base.profile.age,weightKg:s.weightKg!=null?s.weightKg:base.profile.weightKg,heightCm:s.heightCm!=null?s.heightCm:base.profile.heightCm}}; }
 function getAllMeals(){ var base=(state.base&&state.base.meals)||[]; var out=[]; base.forEach(function(m){ if(state.store.deletedIds.indexOf(m.id)>=0) return; if(state.store.edited[m.id]) out.push(state.store.edited[m.id]); else out.push(m); }); state.store.localMeals.forEach(function(m){ out.push(m); }); out.sort(function(a,b){ return String(a.date+a.time).localeCompare(String(b.date+b.time)); }); return out; }
 function getTodayMeals(){ return getAllMeals().filter(function(m){ return m.date===state.today; }); }
+function getWaterSettings(){ var s=state.store.settings||{}; return {goal:num(s.waterGoal!=null?s.waterGoal:2500)||2500, sip:num(s.sipMl!=null?s.sipMl:30)||30}; }
+function getWater(){ var w=state.store.water||{date:state.today,ml:0}; if(w.date!==state.today){ if(w.ml>0){ state.store.waterHistory[w.date]=w.ml; } w={date:state.today,ml:0}; state.store.water=w; saveStore(); } return w; }
+function addWater(ml){ var w=getWater(); w.ml=Math.max(0, w.ml+ml); state.store.water=w; state.store.waterHistory[state.today]=w.ml; saveStore(); renderWater(); renderRecap(); }
+function renderWater(){ var el=document.getElementById('water'); if(!el) return; var ws=getWaterSettings(), w=getWater(); var pct=ws.goal?Math.min(100,Math.round(w.ml/ws.goal*100)):0; var rest=Math.max(0, ws.goal-w.ml); var sips=Math.round(w.ml/ws.sip*10)/10; el.innerHTML='<div class="water-wrap"><div class="water-bottle" aria-label="Gourde"><div class="water-fill" style="height:'+pct+'%"></div><div class="water-pct">'+pct+' %</div></div><div><div class="big num" style="font-size:40px">'+fmt(w.ml)+' <small>/ '+fmt(ws.goal)+' ml</small></div><p class="small" style="margin:4px 0">Reste '+fmt(rest)+' ml &middot; environ '+sips+' gorgée'+(sips>1?'s':'')+' &middot; 1 gorgée = '+fmt(ws.sip)+' ml</p></div></div><div class="water-btns"><button class="btn" type="button" data-water="1">💧 +1 gorgée</button><button class="btn" type="button" data-water="2">💧💧 +2 gorgées</button><button class="btn ghost" type="button" data-water="glass">🥛 +1 verre (250 ml)</button><button class="btn ghost" type="button" data-water="-1">↩️ −1 gorgée</button></div><p class="small" style="margin-top:10px">Dans ton camion, un appui = une gorgée. Eau comptée seulement sur cet appareil, pas besoin de passer par moi.</p>'; }
 
-function render(){ if(typeof document==='undefined') return; renderToday(); renderHistory(); renderSettings(); renderRecap(); }
+function render(){ if(typeof document==='undefined') return; renderToday(); renderWater(); renderHistory(); renderSettings(); renderRecap(); }
 function renderToday(){
   var set=getSettings(), meals=getTodayMeals(), tot=computeTotals(meals), rem=computeRemaining(set.targets, tot);
   var label=document.getElementById('today-label'); if(label) label.textContent=fmtDateFr(state.today).charAt(0).toUpperCase()+fmtDateFr(state.today).slice(1);
@@ -295,17 +315,19 @@ function renderHistory(){
   var list=document.getElementById('history-list');
   if(!all.length){ list.innerHTML='<p class="empty">Aucun repas enregistré.</p>'; return; }
   var byDate={}; all.forEach(function(m){ (byDate[m.date]=byDate[m.date]||[]).push(m); });
-  list.innerHTML=Object.keys(byDate).sort().reverse().map(function(day){ var t=computeTotals(byDate[day]); return '<div class="meal"><header><h3>🗓️ '+fmtDateFr(day)+'</h3><span class="time">'+fmt(t.calories)+' kcal</span></header>'+byDate[day].map(function(m){ var x=mealTotals(m); return '<p style="margin:6px 0">· '+esc(m.time)+' — '+typeEmoji(m.type)+' '+esc(m.title)+' : <strong>'+fmt(x.calories)+' kcal</strong></p>'; }).join('')+'</div>'; }).join('');
+  list.innerHTML=Object.keys(byDate).sort().reverse().map(function(day){ var t=computeTotals(byDate[day]); var wml=day===state.today?getWater().ml:(state.store.waterHistory[day]||0); return '<div class="meal"><header><h3>🗓️ '+fmtDateFr(day)+'</h3><span class="time">'+fmt(t.calories)+' kcal</span></header>'+byDate[day].map(function(m){ var x=mealTotals(m); return '<p style="margin:6px 0">· '+esc(m.time)+' — '+typeEmoji(m.type)+' '+esc(m.title)+' : <strong>'+fmt(x.calories)+' kcal</strong></p>'; }).join('')+(wml?'<p class="small">💧 Eau : '+fmt(wml)+' ml</p>':'')+'</div>'; }).join('');
 }
 function renderSettings(){
   var set=getSettings();
   var map={'s-cal':set.targets.calories,'s-prot':set.targets.protein,'s-carbs':set.targets.carbs,'s-fat':set.targets.fat,'s-weight':set.profile.weightKg,'s-height':set.profile.heightCm,'s-age':set.profile.age};
+  var ws=getWaterSettings(); var wmap={'s-water-goal':ws.goal,'s-sip':ws.sip}; Object.keys(wmap).forEach(function(id){ var el=document.getElementById(id); if(el && document.activeElement!==el) el.value=wmap[id]; });
   Object.keys(map).forEach(function(id){ var el=document.getElementById(id); if(el && document.activeElement!==el) el.value=map[id]!=null?map[id]:''; });
 }
 function recapText(){
   var set=getSettings(), meals=getTodayMeals(), tot=computeTotals(meals), rem=computeRemaining(set.targets, tot);
   var lines=['Récap du '+fmtDateFr(state.today)+' — Suivi Repas',''];
   meals.forEach(function(m){ var t=mealTotals(m); lines.push(m.time+' — '+m.title+' : '+fmt(t.calories)+' kcal ('+fmt1(t.protein)+' g P, '+fmt1(t.carbs)+' g G, '+fmt1(t.fat)+' g L)'); (m.items||[]).forEach(function(it){ lines.push('  · '+it.name); }); });
+  var ws=getWaterSettings(), w=getWater(); lines.push('Eau : '+fmt(w.ml)+' ml / '+fmt(ws.goal)+' ml.','');
   lines.push('','Total : '+fmt(tot.calories)+' kcal, '+fmt1(tot.protein)+' g protéines, '+fmt1(tot.carbs)+' g glucides, '+fmt1(tot.fat)+' g lipides.','Cible : '+fmt(set.targets.calories)+' kcal, '+fmt(set.targets.protein)+' g P, '+fmt(set.targets.carbs)+' g G, '+fmt(set.targets.fat)+' g L.','Reste : '+fmt(rem.calories)+' kcal, '+fmt1(rem.protein)+' g P, '+fmt1(rem.carbs)+' g G, '+fmt1(rem.fat)+' g L.');
   return lines.join('\n');
 }
@@ -338,6 +360,7 @@ function switchTab(name){
 }
 function bind(){
   var rb=document.getElementById('refresh-btn'); if(rb) rb.addEventListener('click', function(){ refreshData(); });
+  document.addEventListener('click', function(e){ var wb=e.target.closest('[data-water]'); if(!wb) return; var ws=getWaterSettings(); var k=wb.dataset.water; if(k==='glass') addWater(250); else if(k==='-1') addWater(-ws.sip); else addWater(num(k)*ws.sip); });
   document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.dataset.tab); }); });
   document.querySelectorAll('[data-quick]').forEach(function(b){ b.addEventListener('click', function(){ quickAdd(b.dataset.quick); }); });
   document.getElementById('meal-form').addEventListener('submit', function(e){ e.preventDefault(); saveMealFromForm(); });
@@ -351,7 +374,7 @@ function bind(){
     var ed=e.target.closest('[data-edit]'); if(ed){ var m=getAllMeals().find(function(x){return x.id===ed.dataset.edit;}); if(!m) return; state.editingId=m.id; var t=mealTotals(m); document.getElementById('f-id').value=m.id; document.getElementById('f-title').value=m.title; document.getElementById('f-type').value=m.type||'autre'; document.getElementById('f-time').value=m.time; document.getElementById('f-date').value=m.date; document.getElementById('f-cal').value=t.calories; document.getElementById('f-prot').value=t.protein; document.getElementById('f-carbs').value=t.carbs; document.getElementById('f-fat').value=t.fat; document.getElementById('f-note').value=m.note||''; state.photoDataUrl=m.photo||null; document.getElementById('photo-preview').innerHTML=m.photo?'<img src="'+m.photo+'" alt="Photo du repas" style="max-width:100%;border-radius:12px;margin-top:10px">':''; document.getElementById('save-btn').textContent='Enregistrer les modifications'; switchTab('ajouter'); }
   });
   document.getElementById('save-settings').addEventListener('click', function(){
-    state.store.settings={calories:num(document.getElementById('s-cal').value),protein:num(document.getElementById('s-prot').value),carbs:num(document.getElementById('s-carbs').value),fat:num(document.getElementById('s-fat').value),weightKg:num(document.getElementById('s-weight').value),heightCm:num(document.getElementById('s-height').value),age:num(document.getElementById('s-age').value)}; saveStore(); render(); document.getElementById('settings-saved').textContent='Cibles et profil enregistrés sur cet appareil.';
+    state.store.settings={calories:num(document.getElementById('s-cal').value),protein:num(document.getElementById('s-prot').value),carbs:num(document.getElementById('s-carbs').value),fat:num(document.getElementById('s-fat').value),weightKg:num(document.getElementById('s-weight').value),heightCm:num(document.getElementById('s-height').value),age:num(document.getElementById('s-age').value),waterGoal:num(document.getElementById('s-water-goal').value),sipMl:num(document.getElementById('s-sip').value)}; saveStore(); render(); document.getElementById('settings-saved').textContent='Cibles et profil enregistrés sur cet appareil.';
   });
   document.getElementById('copy-recap').addEventListener('click', function(){
     var txt=recapText(); var done=function(){ document.getElementById('export-msg').textContent='Récap copié — prêt à envoyer.'; };
@@ -372,10 +395,12 @@ function bind(){
 var refreshing=false;
 function setUpdatedAt(){ var el=document.getElementById('updated-at'); if(el){ var n=new Date(); el.textContent='Dernière actualisation : '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); } }
 function showInfoToast(text){ var toast=document.getElementById('toast'); document.getElementById('toast-text').textContent=text; var undo=document.getElementById('toast-undo'); if(undo) undo.style.display='none'; toast.classList.add('show'); clearTimeout(state.toastTimer); state.toastTimer=setTimeout(function(){ toast.classList.remove('show'); if(undo) undo.style.display=''; },3000); }
+function currentAppVersion(){ var m=document.querySelector('meta[name="app-version"]'); return m?m.content:''; }
 function refreshData(opts){
   opts=opts||{}; if(refreshing) return Promise.resolve(false); refreshing=true;
   var btn=document.getElementById('refresh-btn'); if(btn) btn.classList.add('spinning');
   var before=''; try{ before=JSON.stringify(state.base); }catch(e){}
+  var myVersion=currentAppVersion();
   return fetch('data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(data){
     var changed=JSON.stringify(data)!==before;
     state.base=data; state.today=data.date||state.today;
@@ -383,7 +408,15 @@ function refreshData(opts){
     var fd=document.getElementById('f-date'); if(fd) fd.value=state.today;
     render(); setUpdatedAt();
     if(!opts.silent || changed) showInfoToast(changed?'Données actualisées ✅':'Données déjà à jour ✅');
-    return true;
+    return fetch('index.html?ts='+Date.now(),{cache:'no-store'}).then(function(r2){ return r2.text(); }).then(function(html){
+      var m2=html.match(/<meta name="app-version" content="([^"]+)">/); var v2=m2?m2[1]:'';
+      if(v2 && myVersion && v2!==myVersion){
+        var typing=document.activeElement && /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+        if(opts.silent && typing){ showInfoToast('Nouvelle version du site — touche la pastille rouge pour recharger.'); return true; }
+        showInfoToast('Nouvelle version du site, rechargement…'); setTimeout(function(){ location.reload(); }, 800); return true;
+      }
+      return true;
+    }).catch(function(){ return true; });
   }).catch(function(err){
     showInfoToast('Actualisation impossible — vérifie ta connexion.');
     return false;
