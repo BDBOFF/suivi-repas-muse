@@ -6,8 +6,8 @@ Application web iPhone pour suivre les repas, les calories et les macros, sans s
 
 À compléter après la publication GitHub Pages :
 
-- Adresse de l'appli : `https://<utilisateur>.github.io/<depot>/`
-- Dépôt GitHub : à compléter
+- Adresse de l'appli : `https://bdboff.github.io/suivi-repas-muse/`
+- Dépôt GitHub : `BDBOFF/suivi-repas-muse`
 
 ## Ce que fait l'appli
 
