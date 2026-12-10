@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Repas">
-<meta name="app-version" content="20261210-7">
+<meta name="app-version" content="20261210-8">
 <title>Suivi Repas — Tomas</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180-v2.png">
@@ -253,6 +253,16 @@ section[hidden]{display:none}
     <p class="small">L'icône « Repas » apparaît sur ton écran d'accueil et ouvre l'appli en plein écran.</p>
   </div>
   <div class="card">
+    <h2>💾 Sauvegarde en fichier</h2>
+    <p>Enregistre toutes tes données (repas ajoutés à la main, repas modifiés ou supprimés, réglages et cibles, eau) dans un fichier, par exemple dans <strong>Fichiers → iCloud Drive</strong>. Tu pourras le recharger ici, sur un autre iPhone ou sur ton Mac.</p>
+    <p class="small">Les repas que je t'ai mis à jour via Muse sont déjà sur GitHub, ils reviennent tout seuls sur un nouveau téléphone. La sauvegarde sert pour ce qui est stocké seulement sur cet appareil.</p>
+    <p class="small" id="backup-status">Aucune sauvegarde faite sur cet appareil.</p>
+    <div class="btns"><button class="btn" type="button" id="backup-save">💾 Sauvegarder</button><button class="btn ghost" type="button" id="backup-load">📂 Charger</button></div>
+    <input type="file" id="backup-file" accept=".json,application/json" hidden>
+    <p class="small" id="backup-msg"></p>
+    <p class="small">Sur iPhone, touche « Sauvegarder », puis dans la feuille de partage choisis « Enregistrer dans Fichiers » → iCloud Drive. Pour charger : touche « Charger » et choisis ton fichier dans iCloud Drive.</p>
+  </div>
+  <div class="card">
     <h2>💾 Données de cet appareil</h2>
     <p class="small">Tes ajouts locaux et tes réglages sont stockés seulement dans ce navigateur (localStorage). Les repas de data.json ne sont pas effacés par ce bouton.</p>
     <div class="btns"><button class="btn danger" type="button" id="erase">🗑️ Effacer mes données locales</button></div>
@@ -299,7 +309,44 @@ function getWater(){ var w=state.store.water||{date:state.today,ml:0}; if(w.date
 function addWater(ml){ var w=getWater(); w.ml=Math.max(0, w.ml+ml); state.store.water=w; state.store.waterHistory[state.today]=w.ml; saveStore(); renderWater(); renderRecap(); }
 function renderWater(){ var el=document.getElementById('water'); if(!el) return; var ws=getWaterSettings(), w=getWater(); var pct=ws.goal?Math.min(100,Math.round(w.ml/ws.goal*100)):0; var rest=Math.max(0, ws.goal-w.ml); var sips=Math.round(w.ml/ws.sip*10)/10; el.innerHTML='<div class="water-wrap"><div class="water-bottle" aria-label="Gourde"><div class="water-fill" style="height:'+pct+'%"></div><div class="water-pct">'+pct+' %</div></div><div><div class="big num" style="font-size:40px">'+fmt(w.ml)+' <small>/ '+fmt(ws.goal)+' ml</small></div><p class="small" style="margin:4px 0">Reste '+fmt(rest)+' ml &middot; environ '+sips+' gorgée'+(sips>1?'s':'')+' &middot; 1 gorgée = '+fmt(ws.sip)+' ml</p></div></div><div class="water-btns"><button class="btn" type="button" data-water="1">💧 +1 gorgée</button><button class="btn" type="button" data-water="2">💧💧 +2 gorgées</button><button class="btn ghost" type="button" data-water="glass">🥛 +1 verre (250 ml)</button><button class="btn ghost" type="button" data-water="-1">↩️ −1 gorgée</button></div><p class="small" style="margin-top:10px">Dans ton camion, un appui = une gorgée. Eau comptée seulement sur cet appareil, pas besoin de passer par moi.</p>'; }
 
-function render(){ if(typeof document==='undefined') return; renderToday(); renderWater(); renderHistory(); renderSettings(); renderRecap(); }
+var BACKUP_KEY='suivi-repas:last-backup';
+function updateBackupStatus(){ var el=document.getElementById('backup-status'); if(!el) return; var raw=null; try{ raw=localStorage.getItem(BACKUP_KEY); }catch(e){} if(!raw){ el.textContent='Aucune sauvegarde faite sur cet appareil.'; return; } var d=new Date(raw); el.textContent='Dernière sauvegarde : le '+new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(d)+'.'; }
+function recordBackup(){ try{ localStorage.setItem(BACKUP_KEY, new Date().toISOString()); }catch(e){} updateBackupStatus(); }
+function saveBackup(){
+  var data={app:'suivi-repas', version:1, exportedAt:new Date().toISOString(), date:state.today, store:state.store, base:state.base};
+  var name='suivi-repas-sauvegarde-'+state.today+'.json';
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var msg=document.getElementById('backup-msg');
+  try{
+    var file=new File([blob], name, {type:'application/json'});
+    if(navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+      navigator.share({files:[file], title:'Sauvegarde Suivi Repas'}).then(function(){ recordBackup(); if(msg) msg.textContent='Sauvegarde partagée — choisis « Enregistrer dans Fichiers » → iCloud Drive.'; }).catch(function(e){ if(msg) msg.textContent='Partage annulé.'; });
+      return;
+    }
+  }catch(e){}
+  var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
+  recordBackup(); if(msg) msg.textContent='Fichier téléchargé : '+name+' — enregistre-le dans Fichiers → iCloud Drive.';
+}
+function loadBackupFile(file){
+  var msg=document.getElementById('backup-msg');
+  var reader=new FileReader();
+  reader.onload=function(){
+    var obj=null; try{ obj=JSON.parse(reader.result); }catch(e){ if(msg) msg.textContent='Fichier illisible : ce n\'est pas un fichier JSON valide.'; return; }
+    if(!obj || obj.app!=='suivi-repas' || !obj.store || typeof obj.store!=='object'){ if(msg) msg.textContent='Ce fichier n\'est pas une sauvegarde Suivi Repas.'; return; }
+    var when=obj.exportedAt?new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(obj.exportedAt)):'date inconnue';
+    if(!confirm('Charger cette sauvegarde du '+when+' va remplacer tes données locales actuelles (repas ajoutés, réglages, eau) par celles du fichier. Continuer ?')) return;
+    var s=obj.store;
+    state.store={localMeals:s.localMeals||[], deletedIds:s.deletedIds||[], edited:s.edited||{}, settings:s.settings||null, water:s.water||{date:state.today,ml:0}, waterHistory:s.waterHistory||{}};
+    saveStore();
+    if(obj.base){ try{ localStorage.setItem('suivi-repas:base-cache', JSON.stringify(obj.base)); }catch(e){} }
+    render(); updateBackupStatus();
+    if(msg) msg.textContent='Sauvegarde du '+when+' chargée ✅';
+    showInfoToast('Sauvegarde chargée ✅');
+  };
+  reader.onerror=function(){ if(msg) msg.textContent='Impossible de lire ce fichier.'; };
+  reader.readAsText(file);
+}
+function render(){ if(typeof document==='undefined') return; renderToday(); renderWater(); renderHistory(); renderSettings(); renderRecap(); updateBackupStatus(); }
 function renderToday(){
   var set=getSettings(), meals=getTodayMeals(), tot=computeTotals(meals), rem=computeRemaining(set.targets, tot);
   var label=document.getElementById('today-label'); if(label) label.textContent=fmtDateFr(state.today).charAt(0).toUpperCase()+fmtDateFr(state.today).slice(1);
@@ -386,6 +433,9 @@ function switchTab(name){
 function bind(){
   var rb=document.getElementById('refresh-btn'); if(rb) rb.addEventListener('click', function(){ refreshData(); });
   var rc=document.getElementById('recalc-btn'); if(rc) rc.addEventListener('click', recalcTargets);
+  var bs=document.getElementById('backup-save'); if(bs) bs.addEventListener('click', saveBackup);
+  var bl=document.getElementById('backup-load'); if(bl) bl.addEventListener('click', function(){ var f=document.getElementById('backup-file'); if(f) f.click(); });
+  var bf=document.getElementById('backup-file'); if(bf) bf.addEventListener('change', function(){ var f=bf.files && bf.files[0]; if(f) loadBackupFile(f); bf.value=''; });
   document.addEventListener('click', function(e){ var wb=e.target.closest('[data-water]'); if(!wb) return; var ws=getWaterSettings(); var k=wb.dataset.water; if(k==='glass') addWater(250); else if(k==='-1') addWater(-ws.sip); else addWater(num(k)*ws.sip); });
   document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.dataset.tab); }); });
   document.querySelectorAll('[data-quick]').forEach(function(b){ b.addEventListener('click', function(){ quickAdd(b.dataset.quick); }); });
@@ -415,7 +465,7 @@ function bind(){
   var eraseBtn=document.getElementById('erase');
   eraseBtn.addEventListener('click', function(){
     if(!eraseBtn.dataset.armed){ eraseBtn.dataset.armed='1'; eraseBtn.textContent='Confirmer ? Touche encore pour tout effacer'; document.getElementById('erase-msg').textContent='Cette action efface tes ajouts locaux et tes réglages sur cet appareil.'; setTimeout(function(){ delete eraseBtn.dataset.armed; eraseBtn.textContent='🗑️ Effacer mes données locales'; },4000); return; }
-    try{ localStorage.removeItem(LS_KEY); }catch(e){} location.reload();
+    try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(BACKUP_KEY); }catch(e){} location.reload();
   });
 }
 var refreshing=false;
