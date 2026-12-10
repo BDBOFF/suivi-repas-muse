@@ -33,6 +33,12 @@ p{line-height:1.6}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .badge{display:inline-block;background:var(--accent);color:#fff;font-weight:800;font-size:12px;padding:6px 10px;border-radius:999px}
 .badge-icon{width:44px;height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}
+button.badge-icon{cursor:pointer;border:none}
+button.badge-icon:active{transform:scale(.92)}
+.badge-icon.spinning{animation:spin .8s linear infinite}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+#ptr{position:fixed;top:0;left:50%;transform:translate(-50%,-70px);z-index:50;background:#050506;color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);transition:transform .2s;pointer-events:none;white-space:nowrap}
+#ptr.show{transform:translate(-50%,10px)}
 .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;margin:16px 0}
 .hero{text-align:center;padding:22px 16px 18px}
 .hero .big{font-size:64px;line-height:.95}
@@ -108,6 +114,7 @@ section[hidden]{display:none}
 </style>
 </head>
 <body>
+<div id="ptr" role="status">↻ Relâche pour actualiser</div>
 <div class="wrap">
 <header class="app-header">
   <img class="app-logo" src="icon-192-v2.png" alt="Icône Suivi Repas" width="44" height="44">
@@ -115,7 +122,7 @@ section[hidden]{display:none}
     <h1>Suivi Repas</h1>
     <p class="small" id="subtitle">Sécher tout en prenant du muscle · sans peser les portions</p>
   </div>
-  <span class="badge badge-icon" aria-label="Repas">🍽️</span>
+  <button type="button" id="refresh-btn" class="badge badge-icon" aria-label="Actualiser les données" title="Actualiser">🍽️</button>
 </header>
 <div id="error" role="alert"></div>
 
@@ -128,6 +135,7 @@ section[hidden]{display:none}
         <div class="big num">🔥 <span id="cal-eaten">0</span> <small>/ <span id="cal-target">2 200</span> kcal</small></div>
         <p><span class="rest-pill">Reste : <span class="num" id="cal-rest">2 200 kcal</span></span></p>
         <p class="small" id="goal-line">Objectif : recomposition — sécher tout en prenant du muscle.</p>
+        <p class="small" id="updated-at">Dernière actualisation : —</p>
       </div>
       <div class="card" id="macros-card"><h2>🔥 Macros du jour</h2><div id="macros"></div></div>
     </div>
@@ -329,6 +337,7 @@ function switchTab(name){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function bind(){
+  var rb=document.getElementById('refresh-btn'); if(rb) rb.addEventListener('click', function(){ refreshData(); });
   document.querySelectorAll('.tabs button').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.dataset.tab); }); });
   document.querySelectorAll('[data-quick]').forEach(function(b){ b.addEventListener('click', function(){ quickAdd(b.dataset.quick); }); });
   document.getElementById('meal-form').addEventListener('submit', function(e){ e.preventDefault(); saveMealFromForm(); });
@@ -360,13 +369,40 @@ function bind(){
     try{ localStorage.removeItem(LS_KEY); }catch(e){} location.reload();
   });
 }
+var refreshing=false;
+function setUpdatedAt(){ var el=document.getElementById('updated-at'); if(el){ var n=new Date(); el.textContent='Dernière actualisation : '+String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'); } }
+function showInfoToast(text){ var toast=document.getElementById('toast'); document.getElementById('toast-text').textContent=text; var undo=document.getElementById('toast-undo'); if(undo) undo.style.display='none'; toast.classList.add('show'); clearTimeout(state.toastTimer); state.toastTimer=setTimeout(function(){ toast.classList.remove('show'); if(undo) undo.style.display=''; },3000); }
+function refreshData(opts){
+  opts=opts||{}; if(refreshing) return Promise.resolve(false); refreshing=true;
+  var btn=document.getElementById('refresh-btn'); if(btn) btn.classList.add('spinning');
+  var before=''; try{ before=JSON.stringify(state.base); }catch(e){}
+  return fetch('data.json?ts='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(data){
+    var changed=JSON.stringify(data)!==before;
+    state.base=data; state.today=data.date||state.today;
+    try{ localStorage.setItem('suivi-repas:base-cache', JSON.stringify(data)); }catch(e){}
+    var fd=document.getElementById('f-date'); if(fd) fd.value=state.today;
+    render(); setUpdatedAt();
+    if(!opts.silent || changed) showInfoToast(changed?'Données actualisées ✅':'Données déjà à jour ✅');
+    return true;
+  }).catch(function(err){
+    showInfoToast('Actualisation impossible — vérifie ta connexion.');
+    return false;
+  }).finally(function(){ refreshing=false; if(btn) btn.classList.remove('spinning'); });
+}
+function bindPullToRefresh(){
+  var ptr=document.getElementById('ptr'); if(!ptr) return; var startY=null, dy=0;
+  document.addEventListener('touchstart', function(e){ if(window.scrollY<=0 && e.touches.length===1){ startY=e.touches[0].clientY; dy=0; } }, {passive:true});
+  document.addEventListener('touchmove', function(e){ if(startY===null) return; dy=e.touches[0].clientY-startY; if(dy>70 && window.scrollY<=0){ ptr.classList.add('show'); } }, {passive:true});
+  document.addEventListener('touchend', function(){ if(startY===null) return; if(dy>70 && window.scrollY<=0){ refreshData(); } ptr.classList.remove('show'); startY=null; dy=0; }, {passive:true});
+}
 function init(){
   loadStore();
   fetch('data.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(data){
     state.base=data; state.today=data.date||state.today;
     try{ localStorage.setItem('suivi-repas:base-cache', JSON.stringify(data)); }catch(e){}
     var fd=document.getElementById('f-date'); if(fd) fd.value=state.today;
-    render(); bind();
+    render(); setUpdatedAt(); bind(); bindPullToRefresh();
+    document.addEventListener('visibilitychange', function(){ if(!document.hidden) refreshData({silent:true}); });
   }).catch(function(err){
     var cached=null; try{ cached=JSON.parse(localStorage.getItem('suivi-repas:base-cache')||'null'); }catch(e){}
     var box=document.getElementById('error'); box.style.display='block'; box.textContent='Impossible de charger data.json ('+err.message+'). Ouvre l\u2019appli via GitHub Pages ou un serveur local, ou recharge après une première ouverture en ligne.';
